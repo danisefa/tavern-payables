@@ -21,16 +21,24 @@
    `g1qg09d222yep2gfh3qnrwueh2x5jyl6qzxfvt75`, pick testnet **onyx-1**,
    solve the hCaptcha, submit. Tokens arrive in seconds. This needs a live
    browser; a subagent cannot do it (no browser + captcha).
-2. **Patched gnokey build (in progress).** Stock `gnokey` cannot reach the
-   testnet RPC from this VM: its Tendermint client does a raw TCP dial and
-   ignores the egress proxy (direct egress is blocked). Fix: one-line patch
-   in the v1.8.1 release source (`Proxy: http.ProxyFromEnvironment` in
-   `tm2/pkg/bft/rpc/lib/client/http/client.go`), building
-   `~/workspace/gno/bin/gnokey-patched`. Build started ~13:15 UTC, still
-   running (Go module downloads through the shared proxy are slow; ~228M
-   cached at 13:23 UTC). Session `proc_c73b5941d7a1`. Verify with
+2. **Patched gnokey build (built, RPC query times out — needs a retry).**
+   Stock `gnokey` cannot reach the testnet RPC from this VM: its Tendermint
+   client does a raw TCP dial and ignores the egress proxy (direct egress
+   is blocked). Fix: two-part patch in the v1.8.1 release source
+   (`tm2/pkg/bft/rpc/lib/client/http/client.go`): (a) `Proxy:
+   http.ProxyFromEnvironment` on the Transport, and (b) the DialContext
+   must honor the address the Transport asks for (when a proxy is set,
+   that is the proxy's address, so CONNECT reaches the proxy — the
+   original ignored its arguments and always dialed the RPC directly).
+   Binary: `~/workspace/gno/bin/gnokey-patched` (built 13:27 UTC, v2 with
+   the DialContext fix). The query no longer fails with TLS/malformed
+   errors (the proxy is now used), but `query bank/balances` times out
+   with "context deadline exceeded" after ~60s — the request hangs
+   somewhere (proxy CONNECT slow, or the Tendermint client timeout).
+   **Needs a retry/investigation by the parent** (do not re-run blindly;
+   the last attempt needed an approval that timed out). Verify with:
    `~/workspace/gno/bin/gnokey-patched query bank/balances/<addr> -remote
-   https://rpc.latest.testnets.gno.land:443` once it lands.
+   https://rpc.latest.testnets.gno.land:443` (allow a long timeout).
 
 ## Not done (needs the two items above)
 - `gnokey maketx addpkg` deploy to onyx-1; record deploy tx + GnoScan link
