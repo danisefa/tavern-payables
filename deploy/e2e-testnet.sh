@@ -25,13 +25,13 @@ E2E_KEYBASE="$PROJ/deploy/e2e-keybase"
 REALM="gno.land/r/g1qg09d222yep2gfh3qnrwueh2x5jyl6qzxfvt75/payables"
 RPC="https://rpc.latest.testnets.gno.land:443"
 CHAIN="onyx-1"
-GAS_FEE="2000ugnot"
-GAS_WANTED="2000000"
+GAS_FEE="50000ugnot"
+GAS_WANTED="10000000"
 
 PAYER="g1qg09d222yep2gfh3qnrwueh2x5jyl6qzxfvt75"
 E2E="g13q6knrxeyuaxuw8wue3vsg28g3cq5hm07mrcqs"
 
-DEPLOYER_PASS="$(sed -n '2p' "$PROJ/deploy/deployer.txt")"
+DEPLOYER_PASS="$(grep '^keybase_password: ' "$PROJ/deploy/deployer.txt" | cut -d' ' -f2)"
 E2E_PASS="$(sed -n '2p' "$PROJ/deploy/e2e-key.txt")"
 
 # sign <keybase> <pass> <key> <maketx args...>
