@@ -1,4 +1,6 @@
 # Secrets and local-only files — never commit these.
 deploy/deployer.txt
 deploy/keybase/
+deploy/e2e-key.txt
+deploy/e2e-keybase/
 *.tar.gz
