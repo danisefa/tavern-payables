@@ -1,0 +1,4 @@
+# Secrets and local-only files — never commit these.
+deploy/deployer.txt
+deploy/keybase/
+*.tar.gz
